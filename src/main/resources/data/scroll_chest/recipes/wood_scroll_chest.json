@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "ABA",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "tag": "minecraft:planks"
+    },
+    "B": {
+      "item": "tetra:scroll_rolled",
+      "nbt": "{BlockEntityTag:{data:[{glyphs:[I;12,12,12,12],intricate:0b,key:\"craft_material\",material:1,ribbon:\"f2b313\",schematics:[]}]}}"
+    }
+  },
+  "result": {
+    "item": "scroll_chest:wood_scroll_chest"}
+}

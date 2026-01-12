@@ -1,0 +1,7 @@
+{
+  "scroll_chest.title": "Scroll Chest",
+  "block.scroll_chest.wood_scroll_chest": "Wooden Scroll Chest",
+  "block.scroll_chest.scroll_chest": "Forged Scroll Chest",
+  "tooltip.allowed.use.intricate": "This chest provides the effects of the §eIntricate Scroll§r it contains",
+  "tooltip.not.allowed.use.intricate": "This chest does not provide the effects of the §eIntricate Scroll§r it stores"
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ACA",
+    "CBC",
+    "ACA"
+  ],
+  "key": {
+    "A": {
+      "item": "tetra:metal_scrap"
+    },
+    "C": {
+      "tag": "scroll_chest:part"
+    },
+    "B": {
+      "item": "scroll_chest:wood_scroll_chest"
+    }
+  },
+  "result": {
+    "item": "scroll_chest:scroll_chest"
+  }
+}

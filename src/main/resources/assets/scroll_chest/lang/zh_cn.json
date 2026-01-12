@@ -1,0 +1,7 @@
+{
+  "scroll_chest.title": "卷轴箱",
+  "block.scroll_chest.wood_scroll_chest": "木制卷轴箱",
+  "block.scroll_chest.scroll_chest": "锻造卷轴箱",
+  "tooltip.allowed.use.intricate": "此箱子会提供其存储的 §e深奥的卷轴§r 的效果",
+  "tooltip.not.allowed.use.intricate": "此箱子不会提供其存储的 §e深奥的卷轴§r 的效果"
+}

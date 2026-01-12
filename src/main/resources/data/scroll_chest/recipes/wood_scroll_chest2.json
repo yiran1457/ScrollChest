@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "B",
+    "A"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:chest"
+    },
+    "B": {
+      "item": "tetra:scroll_rolled"
+    }
+  },
+  "result": {
+    "item": "scroll_chest:wood_scroll_chest"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "scroll_chest:block/wood_scroll_chest",
+    "side": "scroll_chest:block/wood_scroll_chest"
+  }
+}
