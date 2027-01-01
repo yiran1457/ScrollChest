@@ -3,6 +3,7 @@ plugins {
     id 'java-library'
     id 'maven-publish'
     id 'net.neoforged.moddev' version '2.0.140'
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
 }
 
 version = mod_version
@@ -115,6 +116,39 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+def cfToken = providers.gradleProperty('curseforge_api_key')
+        .orElse(providers.environmentVariable('CURSEFORGE_API_KEY'))
+def releaseType = providers.gradleProperty('publish_type').map {
+    switch (it.toLowerCase()) {
+        case 'release': return 'STABLE'
+        case 'beta': return 'BETA'
+        case 'alpha': return 'ALPHA'
+        default: throw new GradleException("Unknown publish_type: ${it}")
+    }
+}.orElse('ALPHA')
+
+publishMods {
+    dryRun = true
+    file = tasks.named('jar').flatMap { it.archiveFile }
+    changelog = 'Port to Minecraft 1.21.1 / NeoForge 21.1.267 / Tetra 7.0.0 (mutil 7.0.1).'
+    type = releaseType.get()
+    modLoaders.add('neoforge')
+    maxRetries = 3
+
+    curseforge {
+        projectId = '1427139'
+        projectSlug = 'scrollchest'
+        accessToken = cfToken
+        minecraftVersions.add('1.21.1')
+        client = true
+        server = true
+        javaVersions.add(JavaVersion.VERSION_21)
+        changelogType = 'markdown'
+        requires('tetra')
+        requires('mutil')
+    }
 }
 
 idea {
