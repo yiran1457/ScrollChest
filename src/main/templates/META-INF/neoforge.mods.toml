@@ -19,14 +19,14 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="minecraft"
 type="required"
-versionRange="[${minecraft_version},)"
+versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="mutil"
 type="required"
-versionRange="[7.0.0,)"
+versionRange="[${mutil_version},)"
 ordering="AFTER"
 side="BOTH"
 
