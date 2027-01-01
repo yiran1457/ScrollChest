@@ -1,16 +1,12 @@
-
-Installation information
+Building ScrollChest
 =======
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+Use JDK 21 for Minecraft 1.21.1 and NeoForge 21.1.267. Run `./gradlew build`
+on Linux or macOS, or `.\gradlew.bat build` on Windows. The JAR is in `build/libs/`.
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
-
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+Gradle resolves Tetra 7.0.0 and mutil 7.0.1 from CurseMaven by default.
+To use local copies, pass `-PlocalModsDir=path/to/mods` with both
+`tetra-1.21.1-7.0.0.jar` and `mutil-1.21.1-7.0.1.jar` in that directory.
 
 Mapping Names:
 ============
@@ -19,9 +15,9 @@ in the Minecraft codebase. These names are covered by a specific license. All mo
 license. For the latest license text, refer to the mapping file itself, or the reference copy here:
 https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
 
-MDG Legacy:
+ModDevGradle
 ==========
-This template uses [ModDevGradle Legacy](https://github.com/neoforged/ModDevGradle). Documentation can be found [here](https://github.com/neoforged/ModDevGradle/blob/main/LEGACY.md).
+See the [ModDevGradle documentation](https://github.com/neoforged/ModDevGradle) for development runs and IDE setup.
 
 Additional Resources: 
 ==========

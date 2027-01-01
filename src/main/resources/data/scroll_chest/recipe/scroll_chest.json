@@ -17,6 +17,7 @@
     }
   },
   "result": {
-    "item": "scroll_chest:scroll_chest"
+    "id": "scroll_chest:scroll_chest",
+    "count": 1
   }
 }

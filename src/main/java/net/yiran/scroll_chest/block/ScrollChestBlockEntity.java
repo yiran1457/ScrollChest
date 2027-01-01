@@ -2,18 +2,18 @@ package net.yiran.scroll_chest.block;
 
 import net.yiran.scroll_chest.ScrollChest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.*;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,75 +21,67 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import se.mickelus.tetra.blocks.scroll.ScrollData;
 import se.mickelus.tetra.blocks.scroll.ScrollItem;
 
 import javax.annotation.Nullable;
+import java.util.stream.Stream;
 
 public class ScrollChestBlockEntity extends BlockEntity implements Container, MenuProvider {
 
-    private NonNullList<ItemStack> items;
-    private LazyOptional<IItemHandlerModifiable> chestHandler;
+    private static final int SIZE = 54;
+    private final NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+    private final IItemHandlerModifiable chestHandler = new InvWrapper(this);
 
     public ScrollChestBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(ScrollChest.scrollChestBlockEntityType.get(), blockPos, blockState);
-        this.items = NonNullList.withSize(54, ItemStack.EMPTY);
+    }
+
+    private Stream<ScrollData> scrolls() {
+        return items.stream()
+                .filter(stack -> stack.getItem() instanceof ScrollItem)
+                .map(ScrollData::getOrEmpty);
     }
 
     public ResourceLocation[] getSchematicNames() {
-        return items.stream()
-                .filter(itemStack -> itemStack.getItem() instanceof ScrollItem)
-                .filter(ItemStack::hasTag)
-                .map(ScrollData::read)
-                .flatMap(scrollData -> scrollData.schematics.stream())
+        return scrolls()
+                .flatMap(scrollData -> scrollData.schematics().stream())
                 .toArray(ResourceLocation[]::new);
     }
 
     public ResourceLocation[] getCommonSchematicNames() {
-        return items.stream()
-                .filter(itemStack -> itemStack.getItem() instanceof ScrollItem)
-                .filter(ItemStack::hasTag)
-                .map(ScrollData::read)
-                .filter(scrollData -> !scrollData.isIntricate)
-                .flatMap(scrollData -> scrollData.schematics.stream())
+        return scrolls()
+                .filter(scrollData -> !scrollData.isIntricate())
+                .flatMap(scrollData -> scrollData.schematics().stream())
                 .toArray(ResourceLocation[]::new);
     }
 
     public ResourceLocation[] getCraftEffectNames() {
-        return items.stream()
-                .filter(itemStack -> itemStack.getItem() instanceof ScrollItem)
-                .filter(ItemStack::hasTag)
-                .map(ScrollData::read)
-                .flatMap(scrollData -> scrollData.craftingEffects.stream())
+        return scrolls()
+                .flatMap(scrollData -> scrollData.craftingEffects().stream())
                 .toArray(ResourceLocation[]::new);
     }
 
     public ResourceLocation[] getCommonCraftEffectNames() {
-        return items.stream()
-                .filter(itemStack -> itemStack.getItem() instanceof ScrollItem)
-                .filter(ItemStack::hasTag)
-                .map(ScrollData::read)
-                .filter(scrollData -> !scrollData.isIntricate)
-                .flatMap(scrollData -> scrollData.craftingEffects.stream())
+        return scrolls()
+                .filter(scrollData -> !scrollData.isIntricate())
+                .flatMap(scrollData -> scrollData.craftingEffects().stream())
                 .toArray(ResourceLocation[]::new);
     }
 
     @Override
     public void setChanged() {
         super.setChanged();
-        if (level instanceof ServerLevel) {
-            ((ServerChunkCache) level.getChunkSource()).blockChanged(getBlockPos());
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.getChunkSource().blockChanged(getBlockPos());
         }
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        return saveWithoutMetadata();
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
     }
 
     @Nullable
@@ -99,39 +91,20 @@ public class ScrollChestBlockEntity extends BlockEntity implements Container, Me
     }
 
     @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        super.onDataPacket(net, pkt);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        items.clear();
+        ContainerHelper.loadAllItems(tag, items, registries);
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
-
-        this.items = NonNullList.withSize(54, ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, this.items);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        ContainerHelper.saveAllItems(tag, items, registries);
     }
 
-    @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
-
-        ContainerHelper.saveAllItems(tag, this.items);
-    }
-
-    public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
-        if (cap == ForgeCapabilities.ITEM_HANDLER && !this.remove) {
-            if (this.chestHandler == null) {
-                this.chestHandler = LazyOptional.of(this::createHandler);
-            }
-
-            return this.chestHandler.cast();
-        } else {
-            return super.getCapability(cap, side);
-        }
-    }
-
-    private IItemHandlerModifiable createHandler() {
-        return new InvWrapper(this);
+    public IItemHandlerModifiable getItemHandler() {
+        return chestHandler;
     }
 
     @Override
@@ -142,10 +115,8 @@ public class ScrollChestBlockEntity extends BlockEntity implements Container, Me
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int windowId, Inventory inventory, Player player) {
-        SimpleContainer container = new SimpleContainer(items.toArray(new ItemStack[0]));
         return ChestMenu.sixRows(windowId, inventory, this);
     }
-
 
     @Override
     public int getMaxStackSize() {
@@ -154,12 +125,12 @@ public class ScrollChestBlockEntity extends BlockEntity implements Container, Me
 
     @Override
     public int getContainerSize() {
-        return 54;
+        return SIZE;
     }
 
     @Override
     public boolean isEmpty() {
-        return items.isEmpty();
+        return items.stream().allMatch(ItemStack::isEmpty);
     }
 
     @Override

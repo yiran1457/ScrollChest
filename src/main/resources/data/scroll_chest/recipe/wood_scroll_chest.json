@@ -1,18 +1,20 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "B",
-    "A"
+    "AAA",
+    "ABA",
+    "AAA"
   ],
   "key": {
     "A": {
-      "item": "minecraft:chest"
+      "tag": "minecraft:planks"
     },
     "B": {
       "item": "tetra:scroll_rolled"
     }
   },
   "result": {
-    "item": "scroll_chest:wood_scroll_chest"
+    "id": "scroll_chest:wood_scroll_chest",
+    "count": 1
   }
 }
